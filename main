@@ -1,0 +1,89 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Student {
+    int roll_no;
+    char name[50];
+    float marks[3]; // Marks for 3 subjects
+    float average;
+    char grade;
+};
+
+// Function to calculate grade based on average
+char calculateGrade(float avg) {
+    if (avg >= 90) return 'A';
+    if (avg >= 75) return 'B';
+    if (avg >= 50) return 'C';
+    return 'F';
+}
+
+void addStudent() {
+    FILE *fp = fopen("students.txt", "a");
+    struct Student s;
+    float sum = 0;
+
+    printf("\nEnter Roll Number: ");
+    scanf("%d", &s.roll_no);
+    getchar(); // Clear buffer
+    printf("Enter Name: ");
+    fgets(s.name, 50, stdin);
+    s.name[strcspn(s.name, "\n")] = 0;
+
+    for(int i = 0; i < 3; i++) {
+        printf("Enter marks for Subject %d: ", i + 1);
+        scanf("%f", &s.marks[i]);
+        sum += s.marks[i];
+    }
+
+    s.average = sum / 3.0;
+    s.grade = calculateGrade(s.average);
+
+    fprintf(fp, "%d|%s|%.2f|%c\n", s.roll_no, s.name, s.average, s.grade);
+    fclose(fp);
+    printf("\nStudent record saved successfully!\n");
+}
+
+void viewStudents() {
+    FILE *fp = fopen("students.txt", "r");
+    if (fp == NULL) {
+        printf("\nNo records found. Add a student first.\n");
+        return;
+    }
+
+    struct Student s;
+    char line[150];
+    printf("\nRoll\tName\t\tAverage\tGrade");
+    printf("\n-------------------------------------------");
+
+    while (fgets(line, sizeof(line), fp)) {
+        char *token = strtok(line, "|");
+        printf("\n%s\t", token); // Roll
+        token = strtok(NULL, "|");
+        printf("%s\t\t", token); // Name
+        token = strtok(NULL, "|");
+        printf("%s\t", token); // Average
+        token = strtok(NULL, "|");
+        printf("%s", token); // Grade
+    }
+    fclose(fp);
+    printf("\n");
+}
+
+int main() {
+    int choice;
+    while(1) {
+        printf("\n--- Student Grade System ---");
+        printf("\n1. Add Student Record");
+        printf("\n2. View All Records");
+        printf("\n3. Exit");
+        printf("\nEnter choice: ");
+        scanf("%d", &choice);
+
+        if(choice == 1) addStudent();
+        else if(choice == 2) viewStudents();
+        else if(choice == 3) exit(0);
+        else printf("\nInvalid Option!");
+    }
+    return 0;
+}
